@@ -113,7 +113,10 @@
     if($('vorsitz-zeitraum')) $('vorsitz-zeitraum').textContent = 'Zeitraum ' + new Date(von).getUTCFullYear() + ' bis heute, x-Achse in Jahren. ';
     const X = (t) => ml + (t - von) / (bis - von) * (W - ml - mr);
     const tip = tooltip(host);
-    const schritt = schmal ? 20 : 10;
+    // Jahresschritt nach verfügbarer Breite: Bei 320 px liegen die Jahreszahlen sonst
+    // übereinander, weil die langen Namen links viel Platz brauchen (Prüfung 14.12.2026).
+    const proJahr = (W - ml - mr) / ((bis - von) / (365.25 * 864e5));
+    const schritt = [schmal ? 20 : 10, 25, 50].find((s) => s * proJahr >= 36) || 50;
     for(let j = 1950; j <= new Date(bis).getUTCFullYear(); j += schritt){
       el('line', {x1: X(Date.UTC(j, 0, 1)), x2: X(Date.UTC(j, 0, 1)), y1: mt, y2: H - mb, stroke: 'var(--line)'}, svg);
       txt(svg, {x: X(Date.UTC(j, 0, 1)), y: H - 6, 'text-anchor': 'middle'}, j);
